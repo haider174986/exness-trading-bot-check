@@ -84,6 +84,7 @@ class Problems(unittest.TestCase):
         self.assertEqual(line(report(FakeMT5([symbol(trade_mode=3)])), "close only")[0], c.FIX)
         self.assertEqual(line(report(FakeMT5([symbol(visible=False)])), "Market Watch")[0], c.LOOK)
         self.assertIn("0.05 away", line(report(FakeMT5([symbol(trade_stops_level=50)])), "at least")[1])
+        self.assertEqual(line(report(FakeMT5([symbol()])), "no smallest distance")[0], c.OK)
 
     def test_wide_spread(self):
         self.assertEqual(line(report(FakeMT5([symbol(spread=401)])), "Spread now")[0], c.LOOK)
@@ -106,9 +107,16 @@ class OtherAccounts(unittest.TestCase):
         gold = symbol("GOLD", currency_base="GOLD", trade_exemode=1, filling_mode=1, swap_long=0, swap_short=0)
         r = report(FakeMT5([gold], account=there, offset=7200))
         self.assertIn("Gold is called GOLD. ", line(r, "Gold is called")[1])
-        self.assertIn("FOK, RETURN", line(r, "Filling modes")[1])
         self.assertIn("UTC+2", line(r, "server clock")[1])
         self.assertIn("No overnight cost", line(r, "overnight")[1])
+
+    def test_filling_modes_follow_the_execution_type(self):
+        """MQL5 reference, order properties: instant and request allow all three, market never RETURN, exchange always RETURN."""
+        for execution, bits, modes, rest in ((0, 0, "FOK, IOC, RETURN.", False), (1, 1, "FOK, IOC, RETURN.", False),
+                                             (2, 1, "FOK. ", True), (3, 2, "IOC, RETURN. ", True)):
+            text = line(report(FakeMT5([symbol(trade_exemode=execution, filling_mode=bits)])), "Filling modes")[1]
+            self.assertTrue(text.startswith(f"Filling modes: {modes}"), text)
+            self.assertEqual("error 10030" in text, rest, text)
 
     def test_half_hour_clock(self):
         self.assertIn("UTC-3.5", c.check_clock(1000000 - 12600, 1000000)[1])

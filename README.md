@@ -26,7 +26,7 @@ OK    Programs may trade on this account.
 OK    Hedging account: every trade stays separate.
 INFO  Gold is called XAUUSDm (Standard account). A bot that looks for another name never trades. Also here: XAUUSD247m.
 OK    Trading in XAUUSDm is open.
-OK    A stop may stand at any distance from the price.
+OK    The broker reports no smallest distance for a stop.
 INFO  Filling modes: FOK, IOC. Any other mode gives error 10030.
 INFO  Smallest trade: 0.01 lot. When the price moves by 1, that trade moves by 1.00 USD.
 OK    Spread now 0.20, usually 0.20 (middle of the last 120 hours). The smallest trade pays 0.20 USD.
@@ -69,7 +69,7 @@ The script tells you whether a bot can run on your account. It cannot tell you w
 
 ## Tests
 
-`python -m unittest` runs 11 tests. They use a stand-in for MetaTrader, so they also run on Linux and Mac.
+`python -m unittest` runs 12 tests. They use a stand-in for MetaTrader, so they also run on Linux and Mac.
 
 ## Who made this
 

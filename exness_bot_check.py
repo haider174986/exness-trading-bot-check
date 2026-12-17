@@ -29,7 +29,7 @@ SUFFIX = {"m": "Standard account", "c": "Standard Cent account", "r": "Raw Sprea
           "": "Pro, Raw Spread or Zero account"}
 TRADE_MODE = {0: "switched off", 1: "buy only", 2: "sell only", 3: "close only", 4: "open"}
 FOK, IOC = 1, 2                     # bits of symbol.filling_mode
-MARKET_EXECUTION = 2                # symbol.trade_exemode
+REQUEST, INSTANT, MARKET = 0, 1, 2  # symbol.trade_exemode
 HEDGING = 2                         # account.margin_mode
 SWAP_IN_POINTS = 1                  # symbol.swap_mode
 BARS = 120                          # hours of history for the usual spread
@@ -85,11 +85,14 @@ def check_symbol(s, others=(), exness=True):
     if s.trade_stops_level:
         out.append((LOOK, f"A stop must stand at least {s.trade_stops_level * s.point:.2f} away from the price."))
     else:
-        out.append((OK, "A stop may stand at any distance from the price."))
-    modes = [n for bit, n in ((FOK, "FOK"), (IOC, "IOC")) if s.filling_mode & bit]
-    if s.trade_exemode != MARKET_EXECUTION:
-        modes.append("RETURN")
-    out.append((INFO if modes else LOOK, f"Filling modes: {', '.join(modes) or 'none reported'}. Any other mode gives error 10030."))
+        out.append((OK, "The broker reports no smallest distance for a stop."))
+    if s.trade_exemode in (REQUEST, INSTANT):       # here MetaTrader allows all three, whatever filling_mode says
+        out.append((INFO, "Filling modes: FOK, IOC, RETURN. All three work on this account."))
+    else:
+        modes = [n for bit, n in ((FOK, "FOK"), (IOC, "IOC")) if s.filling_mode & bit]
+        if s.trade_exemode != MARKET:
+            modes.append("RETURN")
+        out.append((INFO if modes else LOOK, f"Filling modes: {', '.join(modes) or 'none reported'}. Any other mode gives error 10030."))
     return out
 
 
