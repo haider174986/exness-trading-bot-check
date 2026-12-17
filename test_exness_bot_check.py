@@ -65,9 +65,9 @@ class Good(unittest.TestCase):
 
 class Problems(unittest.TestCase):
     def test_switches(self):
-        for change, word in (({"connected": False}, "No connection"), ({"trade_allowed": False}, "Algo Trading is off"),
-                             ({"tradeapi_disabled": True}, "Trading from Python")):
-            self.assertEqual(line(report(FakeMT5([symbol()], terminal=change)), word)[0], c.FIX)
+        for change, word, level in (({"connected": False}, "No connection", c.FIX), ({"trade_allowed": False}, "Algo Trading is off", c.FIX),
+                                    ({"tradeapi_disabled": True}, "Python programs", c.LOOK)):
+            self.assertEqual(line(report(FakeMT5([symbol()], terminal=change)), word)[0], level)
 
     def test_account_rights(self):
         self.assertEqual(line(report(FakeMT5([symbol()], account={"trade_allowed": False})), "investor")[0], c.FIX)

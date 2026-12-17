@@ -57,7 +57,7 @@ def check_terminal(terminal, account):
     else:
         out.append((FIX, "Algo Trading is off, so every order of a bot fails (error 10027). Press the Algo Trading button."))
     if getattr(terminal, "tradeapi_disabled", False):
-        out.append((FIX, "Trading from Python is switched off: Tools > Options > Expert Advisors."))
+        out.append((LOOK, "Python programs may not trade here (Tools > Options > Expert Advisors). An EA inside MetaTrader is not affected."))
     if not account.trade_allowed:
         out.append((FIX, "This login may not trade. You are probably logged in with the read-only (investor) password."))
     elif not account.trade_expert:
